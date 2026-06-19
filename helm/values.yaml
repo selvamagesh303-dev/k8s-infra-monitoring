@@ -1,0 +1,44 @@
+# kube-prometheus-stack values tuned for a local docker-desktop cluster.
+# Installed as release "kps" in namespace "monitoring".
+
+# Control-plane components aren't scrapeable on docker-desktop — disable them
+# so Prometheus targets stay green.
+kubeControllerManager: { enabled: false }
+kubeScheduler: { enabled: false }
+kubeEtcd: { enabled: false }
+kubeProxy: { enabled: false }
+
+grafana:
+  adminPassword: admin
+  service:
+    type: ClusterIP
+  defaultDashboardsTimezone: browser
+
+alertmanager:
+  alertmanagerSpec:
+    resources:
+      requests: { cpu: 10m, memory: 50Mi }
+
+prometheus:
+  prometheusSpec:
+    retention: 6h
+    scrapeInterval: 15s
+    # Pick up ALL PrometheusRule / ServiceMonitor CRs regardless of label,
+    # so our custom alert rules are loaded without extra labeling gymnastics.
+    ruleSelectorNilUsesHelmValues: false
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    resources:
+      requests: { cpu: 150m, memory: 400Mi }
+      limits: { memory: 1500Mi }
+
+# kube-state-metrics + node-exporter stay enabled (defaults) — they provide the
+# pod/node/workload metrics the RCA engine and alert rules rely on.
+prometheus-node-exporter:
+  # Docker Desktop / WSL2: the default host rootfs mount makes node-exporter
+  # CrashLoopBackOff. Disabling it keeps the DaemonSet healthy (we rely on
+  # kube-state-metrics for node/pod state, not node-exporter filesystem stats).
+  hostRootFsMount:
+    enabled: false
+  resources:
+    requests: { cpu: 10m, memory: 30Mi }

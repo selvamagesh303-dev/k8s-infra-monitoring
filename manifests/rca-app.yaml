@@ -1,0 +1,39 @@
+# The RCA dashboard backend. Only needs network access to Prometheus (it reads
+# topology from kube-state-metrics via PromQL), so no Kubernetes API RBAC needed.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rca-dashboard
+  namespace: monitoring
+  labels: { app: rca-dashboard }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: rca-dashboard }
+  template:
+    metadata:
+      labels: { app: rca-dashboard }
+    spec:
+      containers:
+        - name: rca-dashboard
+          image: k8s-infra-rca:latest
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 8000 }]
+          env:
+            - name: PROMETHEUS_URL
+              value: "http://kps-kube-prometheus-stack-prometheus.monitoring.svc:9090"
+          readinessProbe:
+            httpGet: { path: /api/health, port: 8000 }
+            initialDelaySeconds: 5
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { memory: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rca-dashboard
+  namespace: monitoring
+spec:
+  selector: { app: rca-dashboard }
+  ports: [{ port: 8000, targetPort: 8000 }]

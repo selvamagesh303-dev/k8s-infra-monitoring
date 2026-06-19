@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>K8s Infra Monitoring + RCA</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header>
+    <h1>☸️ Kubernetes Infra Monitoring <span class="muted">+ RCA</span></h1>
+    <span id="conn" class="badge offline">connecting…</span>
+  </header>
+
+  <section id="cards" class="cards"></section>
+
+  <section id="rca" class="card rca-ok">
+    <h2>Root Cause Analysis</h2>
+    <div id="rca-body">Waiting for data…</div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Active Alerts</h2>
+      <ul id="alerts" class="alerts"><li class="muted">none</li></ul>
+    </section>
+    <section class="card">
+      <h2>Top Pod Restarts</h2>
+      <table id="restarts"><thead><tr><th>Pod</th><th>Restarts</th></tr></thead><tbody></tbody></table>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Topology (node → pods)</h2>
+    <div id="topo" class="topo"></div>
+  </section>
+
+  <script src="/app.js"></script>
+</body>
+</html>
